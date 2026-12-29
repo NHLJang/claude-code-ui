@@ -1020,6 +1020,7 @@ export class ClaudeSession implements EngineSession {
     this.effort = effort;
     this.session.emit({ type: "session_effort", id: "session_effort", effort });
     this.settingsChanged(["effort"]);
+    void this.refreshUsage();
   }
 
   private setMode(mode: PermissionMode) {
@@ -1784,7 +1785,9 @@ export class ClaudeSession implements EngineSession {
     const request = ++this.usageRequest;
     const read = async (q: Query) => {
       const u = await q.getContextUsage({ detail: "summary" });
-      if (request === this.usageRequest) this.session.emit({ type: "context_usage", id: "context_usage", usage: contextUsage(u) });
+      // getSettings() is not in the SDK's public types; without it the effort is unknown and the picker keeps "Default".
+      const effort = await (q as { getSettings?: () => Promise<{ applied?: { effort?: string | null } }> }).getSettings?.().then((s) => s.applied?.effort ?? undefined, () => undefined);
+      if (request === this.usageRequest) this.session.emit({ type: "context_usage", id: "context_usage", usage: { ...contextUsage(u), model: u.model, effort } });
     };
     try {
       if (this.query) return await read(this.query);

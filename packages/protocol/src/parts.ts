@@ -65,7 +65,8 @@ export type TokenUsage = {
  * Claude Code `/context` numbers (`getContextUsage()`): `totalTokens` of the `maxTokens` window, `percentage` rounded.
  * `categories`: what fills the window, deferred ones (not loaded) left out; `kind` `buffer` (autocompact reserve) and `free` are not in `totalTokens`.
  */
-export type ContextUsage = { totalTokens: number; maxTokens: number; percentage: number; categories: { name: string; tokens: number; kind: "used" | "free" | "buffer" }[] };
+export type ContextUsage = { totalTokens: number; maxTokens: number; percentage: number; categories: { name: string; tokens: number; kind: "used" | "free" | "buffer" }[];
+  /** Claude: the model id and effort the session runs with, so a "default" choice can name them. */ model?: string; effort?: string };
 
 /**
  * One Claude Code `/usage` plan window as the server sends it (`kind` e.g. session, weekly_all, weekly_scoped; `label` made from kind and scope).

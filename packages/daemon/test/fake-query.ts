@@ -99,6 +99,7 @@ export function fakeQuery({ prompt, options }: { prompt: AsyncIterable<SDKUserMe
     supportedModels: async () => models,
     supportedCommands: async () => fakeCommands,
     getContextUsage: async (opts?: object) => (usageCalls.push({ options: options ?? {}, opts }), fakeUsage),
+    getSettings: async () => ({ applied: { model: fakeUsage.model, effort: "medium" } }),
     usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET: async () => (planCalls.push(options ?? {}), fakePlanUsage),
     async rewindFiles(id: string, o?: { dryRun?: boolean }) {
       rewinds.push({ id, ...o });

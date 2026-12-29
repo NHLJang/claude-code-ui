@@ -6,7 +6,7 @@
   import type { SendMode } from "@web/send-mode.ts";
   import { count, offer } from "@web/recommendations.ts";
   import { DEFAULT_AGENT, GHOST, shortModel } from "@web/toolbar-logic.ts";
-  import { effortOptions } from "@web/toolbar-options.ts";
+  import { effortOptions, nameDefaultModel } from "@web/toolbar-options.ts";
   import { t } from "@/lib/runes/i18n.svelte";
   import { phone as phoneRune } from "@/lib/runes/narrow.svelte";
   import type { ChooserItem, ModelFooterProps, SendState } from "./toolbar.types.ts";
@@ -72,7 +72,7 @@
   let file: HTMLInputElement | null = $state(null);
   const phone = phoneRune();
   // Keep the current value selectable while the list loads or if it is not in the list.
-  const models = $derived<ModelInfo[]>(modelList.some((m) => m.value === model) ? modelList : [{ value: model, displayName: model, description: "" }, ...modelList]);
+  const models = $derived<ModelInfo[]>(nameDefaultModel(modelList.some((m) => m.value === model) ? modelList : [{ value: model, displayName: model, description: "" }, ...modelList], model, usage?.model));
   const efforts = $derived(effortOptions(modelList, model, caps));
   const showAgents = $derived(!!onAgent && !!caps?.agents);
   const effort = $derived(efforts.includes(effortProp) ? effortProp : "default");
@@ -130,6 +130,7 @@
         {onEffort}
         {efforts}
         {effort}
+        usedEffort={usage?.effort}
         {modelItems}
         {showAgents}
         {agent}
@@ -145,7 +146,7 @@
       {#if showAgents}<AgentPicker disabled={settingsDisabled} agent={agent ?? DEFAULT_AGENT} agents={agentList ?? []} onAgent={onAgent!} onRetry={agentsFailed ? onRetryAgents : undefined} openSeq={openPicker?.which === "agents" ? openPicker.seq : undefined} />{/if}
       <ModePicker disabled={settingsDisabled} {mode} {modes} {onMode} cycles={!showAgents} />
       <ModelChooser disabled={settingsDisabled} label={t("app.toolbar.model")} testId="session-model" value={model} onChange={onModel} items={modelItems} class="max-w-55" footer={modelFooter ? footer : undefined} openSeq={openPicker?.which === "models" ? openPicker.seq : undefined} />
-      {#if efforts.length > 0}<EffortPicker disabled={settingsDisabled} {efforts} {effort} {onEffort} openSeq={openPicker?.which === "variants" ? openPicker.seq : undefined} />{/if}
+      {#if efforts.length > 0}<EffortPicker disabled={settingsDisabled} {efforts} {effort} {onEffort} used={usage?.effort} openSeq={openPicker?.which === "variants" ? openPicker.seq : undefined} />{/if}
     {/if}
     {@render agents?.()}
   </div>

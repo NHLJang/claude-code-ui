@@ -1657,7 +1657,7 @@ describe("Session rewind", () => {
 });
 
 describe("Session context usage", () => {
-  const usagePart = { type: "context_usage", id: "context_usage", usage: { totalTokens: 25815, maxTokens: 1000000, percentage: 3, categories: [
+  const usagePart = { type: "context_usage", id: "context_usage", usage: { totalTokens: 25815, maxTokens: 1000000, percentage: 3, model: "claude-opus-5-5", effort: "medium", categories: [
     { name: "System tools", tokens: 5161, kind: "used" },
     { name: "Messages", tokens: 20654, kind: "used" },
     { name: "Autocompact buffer", tokens: 33000, kind: "buffer" },

@@ -222,3 +222,19 @@ it.each([[1440, 3], [1440, 9], [390, 3]])("a choice the session does not take le
     back();
   }
 });
+
+it("a Default choice names the model and effort the session runs, another choice keeps its own name", () => {
+  const models = [
+    { value: "default", displayName: "Default (recommended)", description: "", supportsEffort: true, supportedEffortLevels: ["low", "medium"] },
+    { value: "sonnet", resolvedModel: "claude-sonnet-x", displayName: "Sonnet X", description: "", supportsEffort: true, supportedEffortLevels: ["low", "medium"] },
+  ];
+  const usage = { totalTokens: 1, maxTokens: 100, percentage: 1, categories: [], model: "claude-sonnet-x", effort: "medium" };
+  const shown = (model: string) => {
+    const q = render({ caps: { ...OPENCODE, effort: true }, models, model, usage });
+    const out = [text(q("session-model")!), text(q("effort-select")!)];
+    stop();
+    return out;
+  };
+  expect(shown("default")).toEqual(["Default · Sonnet X", "Default · Medium"]);
+  expect(shown("sonnet")).toEqual(["Sonnet X", "Default · Medium"]);
+});

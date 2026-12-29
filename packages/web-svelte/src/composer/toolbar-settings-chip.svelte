@@ -2,7 +2,7 @@
   import type { AgentInfo, Effort, ModelInfo, PermissionMode } from "@claude-ui/protocol";
   import { untrack, type Snippet } from "svelte";
   import { DEFAULT_AGENT, GHOST, agentLabel, shortModel } from "@web/toolbar-logic.ts";
-  import { EFFORT_LABEL } from "@web/toolbar-options.ts";
+  import { effortText } from "@web/toolbar-options.ts";
   import { t } from "@/lib/runes/i18n.svelte";
   import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
   import AgentPicker from "./toolbar-agent-picker.svelte";
@@ -24,6 +24,7 @@
     onEffort: (e: Effort) => void;
     efforts: Effort[];
     effort: Effort;
+    usedEffort?: string;
     modelItems: ChooserItem<string>[];
     showAgents: boolean;
     agent?: string;
@@ -36,13 +37,13 @@
     disabled?: boolean;
   }
 
-  let { modelFooter, models, model, mode, modes, onMode, onModel, onEffort, efforts, effort, modelItems, showAgents, agent = DEFAULT_AGENT, agentList = [], onAgent, agentsFailed, onRetryAgents, openSeq, disabled }: Props = $props();
+  let { modelFooter, models, model, mode, modes, onMode, onModel, onEffort, efforts, effort, usedEffort, modelItems, showAgents, agent = DEFAULT_AGENT, agentList = [], onAgent, agentsFailed, onRetryAgents, openSeq, disabled }: Props = $props();
   const Mode = $derived(MODE_LABEL[mode].Icon);
   const name = $derived(models.find((m) => m.value === model)?.displayName ?? model);
   const visible = $derived(`${showAgents ? `${agentLabel(agent)} · ` : ""}${t(MODE_LABEL[mode].short)} · ${shortModel(name)}`);
   // The name starts with the visible text (WCAG 2.5.3), then lists every setting the chip opens.
   const label = $derived(
-    `${t("app.toolbar.sessionSettingsLabel", { visible, mode: t(MODE_LABEL[mode].label), model: name })}${efforts.length ? t("app.toolbar.sessionSettingsEffort", { effort: t(EFFORT_LABEL[effort]) }) : ""}${showAgents ? t("app.toolbar.sessionSettingsAgent", { agent: agentLabel(agent) }) : ""}`,
+    `${t("app.toolbar.sessionSettingsLabel", { visible, mode: t(MODE_LABEL[mode].label), model: name })}${efforts.length ? t("app.toolbar.sessionSettingsEffort", { effort: effortText(effort, effort, usedEffort, t) }) : ""}${showAgents ? t("app.toolbar.sessionSettingsAgent", { agent: agentLabel(agent) }) : ""}`,
   );
   let open = $state(false);
   // Only a request that arrives after this mounted opens it: a chooser that mounts again (model change, layout switch) must not open by itself.
@@ -70,6 +71,6 @@
     {#if showAgents}<AgentPicker {agent} agents={agentList} onAgent={onAgent!} onRetry={agentsFailed ? onRetryAgents : undefined} shortcut={false} class={wide} {disabled} />{/if}
     <ModePicker {mode} {modes} {onMode} shortcut={false} class={wide} {disabled} />
     <ModelChooser label={t("app.toolbar.model")} testId="session-model" value={model} onChange={onModel} items={modelItems} class={wide} {disabled} footer={modelFooter} />
-    {#if efforts.length > 0}<EffortPicker {efforts} {effort} {onEffort} class={wide} {disabled} />{/if}
+    {#if efforts.length > 0}<EffortPicker {efforts} {effort} {onEffort} used={usedEffort} class={wide} {disabled} />{/if}
   </PopoverContent>
 </Popover>

@@ -21,9 +21,20 @@ export const EFFORT_LABEL: Record<Effort, Key> = {
   max: "app.toolbar.effort.max",
 };
 
+/** An effort choice's text; "default" names the level it runs (`used`: ContextUsage.effort) when that is known. */
+export const effortText = (e: Effort, current: Effort, used: string | undefined, t: (k: Key) => string) =>
+  e === "default" && current === "default" && used && Object.hasOwn(EFFORT_LABEL, used) ? `${t(EFFORT_LABEL[e])} · ${t(EFFORT_LABEL[used as Effort])}` : t(EFFORT_LABEL[e]);
+
 /** The model's effort levels plus "default"; none when the model does not support effort or the Engine has no effort (the chooser is hidden). */
 export function effortOptions(models: ModelInfo[], model: string, caps: EngineCapabilities = ALL_CAPABILITIES): Effort[] {
   if (!caps.effort) return [];
   const m = models.find((x) => x.value === model);
   return m?.supportsEffort && m.supportedEffortLevels?.length ? ["default", ...m.supportedEffortLevels] : [];
+}
+
+/** The model list with the "default" row naming the model it runs (`used`: ContextUsage.model). Only while "default" is picked: after another pick, `used` says nothing about the default. */
+export function nameDefaultModel(models: ModelInfo[], model: string, used?: string): ModelInfo[] {
+  if (model !== "default" || !used) return models;
+  const name = models.find((m) => m.value !== "default" && (m.value === used || m.resolvedModel === used))?.displayName ?? used;
+  return models.map((m) => (m.value === "default" ? { ...m, displayName: `${m.displayName.replace(/\s*\(recommended\)\s*$/i, "")} · ${name}` } : m));
 }
