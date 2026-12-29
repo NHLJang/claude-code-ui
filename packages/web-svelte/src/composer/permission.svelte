@@ -88,6 +88,9 @@
     {#if plan === undefined}
       <p class="text-muted-foreground">{part.title ?? t("session.permission.wantsTool", { engine, tool: part.tool })}</p>
     {/if}
+    {#if part.reason}
+      <p class="max-h-48 shrink-0 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="permission-reason">{part.reason}</p>
+    {/if}
     {#if tier === "high"}
       <p class="flex w-fit items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs" data-testid="permission-high-tier">
         <ShieldAlertIcon class="size-3.5 shrink-0 text-warning" aria-hidden="true" />

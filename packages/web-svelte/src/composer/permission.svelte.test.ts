@@ -248,3 +248,13 @@ describe("batch card (GH-1288)", () => {
     expect(answers).toEqual([{ decision: "allow", updatedInput: { messages: [messages[1]], unticked: ["a"] } }]);
   });
 });
+
+describe("hook reason", () => {
+  it("shows what a PreToolUse hook said, line by line and as plain text", async () => {
+    const reason = "MED: deletes files\n1. <b>rm</b> a folder";
+    const el = await render({ part: request({ tool: "Bash", input: { command: "rm -r x" }, reason, suggestions: [] }), onRespond: () => {} });
+    const p = el.querySelector('[data-testid="permission-reason"]')!;
+    expect(p.textContent).toBe(reason);
+    expect(p.querySelector("b")).toBeNull();
+  });
+});

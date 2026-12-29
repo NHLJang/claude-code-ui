@@ -3433,3 +3433,19 @@ describe("Always allow (GH-756)", () => {
     await s.close();
   });
 });
+
+describe("Session permission reason", () => {
+  it("a hook's reason is on the permission request; the CLI's own reason is not", async () => {
+    const s = new Session("/tmp", { query: fakeQuery as never });
+    const events: Event[] = [];
+    s.subscribe(0, (e) => events.push(e));
+    s.prompt("hello");
+    const ask = calls.at(-1)!.canUseTool!;
+    const opts = (toolUseID: string, decisionReasonType: string) => ({ signal: new AbortController().signal, toolUseID, decisionReason: "1. step", decisionReasonType }) as never;
+    void ask("Bash", { command: "a" }, opts("t-hook", "hook"));
+    void ask("Bash", { command: "b" }, opts("t-rule", "other"));
+    await until(events, () => events.filter((e) => e.part.type === "permission_request").length === 2);
+    const reasons = events.flatMap((e) => (e.part.type === "permission_request" ? [[e.part.toolUseId, e.part.reason]] : []));
+    expect(reasons).toEqual([["t-hook", "1. step"], ["t-rule", undefined]]);
+  });
+});

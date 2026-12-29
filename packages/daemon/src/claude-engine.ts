@@ -564,7 +564,9 @@ export class ClaudeSession implements EngineSession {
     const { signal, toolUseID, title: sdkTitle, mcpServer, blockedPath, defaultToNo } = opts;
     let suggestions = opts.suggestions ?? [];
     // Forwarded by sdk.mjs (0.3.347) but not declared in its CanUseTool type.
-    const { requiresUserInteraction } = opts as { requiresUserInteraction?: boolean };
+    const { requiresUserInteraction, decisionReasonType } = opts as { requiresUserInteraction?: boolean; decisionReasonType?: string };
+    // Only a hook's own words: the CLI's other reasons ("This command requires approval") say nothing the card does not.
+    const reason = decisionReasonType === "hook" ? opts.decisionReason : undefined;
     const policy = this.opts.toolPolicy?.(tool, mcpServer);
     if (policy === "allow") return Promise.resolve({ behavior: "allow", updatedInput: input });
     if (policy === "no_rules") suggestions = [];
@@ -592,6 +594,7 @@ export class ClaudeSession implements EngineSession {
               input: card?.input ?? input,
               ...this.planField(tool, toolUseID, input),
               ...(title ? { title } : {}),
+              ...(reason && { reason }),
               ...(card?.batch && { batch: card.batch }),
               ...(card?.details && { details: card.details }),
               suggestions: tool === "ExitPlanMode" && !suggestions.length ? [ACCEPT_EDITS] : suggestions,
