@@ -507,6 +507,10 @@ export class Session {
   restartWaits() {
     return this.run.restartWaits?.() ?? this.run.working();
   }
+  /** A prompt for a failed session tries again, in place: a reload would detach the open tabs. */
+  revive() {
+    if (this.state === "error") this.run.revive?.();
+  }
   takesQueued() {
     return this.run.takesQueued();
   }

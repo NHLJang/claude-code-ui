@@ -111,6 +111,8 @@ export interface EngineSession {
   working(): boolean;
   /** An update restart must wait for this session: `working()` minus what survives the restart (Claude: a turn or background task of a CLI the holder keeps). Absent: `working()`. */
   restartWaits?(): boolean;
+  /** Takes prompts again after a failed run (state `error`): the next one starts a new process. Absent: the session stays failed until it is loaded again. */
+  revive?(): void;
   takesQueued(): boolean;
   /** Quick compact in place (`quickCompactInPlace`): why the session cannot be compacted now (a turn or background task runs); undefined when it can. An Engine whose flag is a gap returns its reason. */
   compactBlock(): string | undefined;

@@ -1581,6 +1581,7 @@ export function createDaemon(opts: {
     const off = offOf(s.id, s);
     if (off) return off;
     const notLive = () => ({ code: "session_not_live", message: `session ${s.id} is ${s.info().state}` });
+    s.revive();
     if (!s.isLive()) return notLive();
     // A quick compact in place stops the CLI and rewrites the transcript: a prompt now would run on the old chain.
     if (s.quickCompacting()) return { code: "session_busy", message: "Quick compact running" };

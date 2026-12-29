@@ -370,6 +370,8 @@ export class ClaudeSession implements EngineSession {
   private commandsRetryAt = 0;
   /** The plan tracker each CLI process reports into, chosen when it started. */
   private readonly trackers = new WeakMap<Query, NonNullable<ReturnType<NonNullable<SessionOpts["plan"]>>>>();
+  /** The last stderr of each CLI process. */
+  private readonly stderrs = new WeakMap<Query, () => string>();
   /** The env of this session's CLI processes: the Project's Claude account when it sets one, else the daemon's. */
   private cliEnv() {
     return this.opts.claudeEnv?.(this.cwd) ?? claudeEnv();
@@ -681,6 +683,9 @@ export class ClaudeSession implements EngineSession {
     const plan = this.opts.plan?.(this.cwd);
     const attach = this.reattach;
     this.reattach = undefined;
+    // The end of the CLI's stderr, for the message when its run fails.
+    let stderr = "";
+    const keepStderr = (tail: string) => void (stderr = tail);
     const q = (this.query = (this.opts.query ?? sdkQuery)({
       prompt: this.input,
       options: {
@@ -733,10 +738,13 @@ export class ClaudeSession implements EngineSession {
         // E2E harness only: a fake CLI (packages/e2e/support/fake-claude-cli.mjs) for what the real one does only sometimes, e.g. a prompt suggestion.
         ...(process.env.CLAUDE_UI_E2E_CLAUDE_CLI && { pathToClaudeCodeExecutable: process.env.CLAUDE_UI_E2E_CLAUDE_CLI }),
         // The CLI runs under the holder and outlives a daemon restart; a reattach connects to the CLI already running.
-        ...(this.opts.holder && { spawnClaudeCodeProcess: this.opts.holder.spawner(this.id, attach, (state) => state === "idle" && this.session.currentState() === "running" && this.session.setState("idle")) }),
+        ...(this.opts.holder && { spawnClaudeCodeProcess: this.opts.holder.spawner(this.id, attach, (state) => state === "idle" && this.session.currentState() === "running" && this.session.setState("idle"), keepStderr) }),
+        // The SDK's own spawn (no holder); the holder reports through `keepStderr` above.
+        stderr: (data: string) => keepStderr((stderr + data).slice(-2000)),
       },
     }));
     if (plan) this.trackers.set(q, plan);
+    this.stderrs.set(q, () => stderr.trim());
     this.resumeAt = undefined;
     // The first query creates the transcript: saved now, defaults too. A restore without an entry reads the transcript, whose
     // replies record the effort they ran with (the model's default, e.g. medium), not "default".
@@ -1303,6 +1311,12 @@ export class ClaudeSession implements EngineSession {
     void this.refreshUsage();
   }
 
+  /** The failure can be over (e.g. the background job that held the session was stopped): the next prompt resumes with a new CLI. */
+  revive() {
+    this.dropQuery();
+    this.session.setState("idle");
+  }
+
   /** Closes the live query for good; the next prompt starts a fresh one that resumes the transcript. */
   private dropQuery() {
     const hadTasks = this.tasks.size > 0;
@@ -1583,7 +1597,9 @@ export class ClaudeSession implements EngineSession {
     } catch (err) {
       if (generation !== s.generation) return;
       console.error(`session ${s.id} failed:`, err);
-      s.session.emit({ type: "raw", id: randomUUID(), message: { error: String(err) } });
+      // "exited with code 1" says nothing: the CLI wrote why to stderr (e.g. the session runs as a background job).
+      const why = this.stderrs.get(q)?.(); // `this` started the CLI, also after a /clear
+      s.session.emit({ type: "raw", id: randomUUID(), message: { error: why && !String(err).includes(why) ? `${String(err)}\n${why}` : String(err) } });
       s.session.setState("error");
     } finally {
       this.startSpan?.end();

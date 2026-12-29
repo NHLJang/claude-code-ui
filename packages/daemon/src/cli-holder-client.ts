@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { PassThrough, Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import type { SpawnedProcess, SpawnOptions } from "@anthropic-ai/claude-agent-sdk";
-import { EOF_LINE, EXIT_PREFIX, HOLDER_FILE, HOLDER_SCHEMA, holderFile, killLine, rekeyLine, type HeldEntry, type HolderOp, type HolderRecord, type Ready } from "./cli-holder-proto.ts";
+import { EOF_LINE, EXIT_PREFIX, HOLDER_FILE, HOLDER_SCHEMA, holderFile, killLine, rekeyLine, type HeldEntry, type HolderOp, type HolderRecord, type Ready, stderrTail } from "./cli-holder-proto.ts";
 
 /** The tool result of a daemon tool call the CLI sent before the daemon restarted: its result is lost, and it is not run again (no second worker, no second inline run). */
 export const LOST_CALL = "claude-ui restarted while this call ran; its result is lost. Check the state and call again if still needed.";
@@ -208,11 +208,11 @@ export function createHolderClient(o: HolderClientOpts) {
     /** The CLI of session `key` runs in the holder and its connection is up: it outlives this daemon (an update restart does not end it). */
     isHeld: (key: string) => procs.get(key)?.held ?? false,
     /** `spawnClaudeCodeProcess` of a session's query. `attach`: the CLI the holder keeps for `key` (a reattach); else a new CLI. */
-    spawner(key: string, attach?: HeldEntry & { rec?: HolderRecord }, attached?: (state: HeldEntry["state"]) => void) {
+    spawner(key: string, attach?: HeldEntry & { rec?: HolderRecord }, attached?: (state: HeldEntry["state"]) => void, onStderr?: (tail: string) => void) {
       return (s: SpawnOptions): SpawnedProcess => {
         const rec = attach && "rec" in attach ? attach.rec : undefined;
         const op: HolderOp = attach ? { op: "attach", key } : { op: "spawn", key, command: s.command, args: s.args, cwd: s.cwd, env: s.env, idleCloseMinutes: o.idleCloseMinutes };
-        const p = new HeldProcess(!!attach, attached);
+        const p = new HeldProcess(!!attach, attached, onStderr);
         procs.set(key, p);
         p.once("exit", () => {
           for (const [k, v] of procs) if (v === p) procs.delete(k);
@@ -295,6 +295,7 @@ class HeldProcess extends EventEmitter implements SpawnedProcess {
   constructor(
     private readonly attach: boolean,
     private readonly attached?: (state: "running" | "waiting" | "idle") => void,
+    private readonly onStderr?: (tail: string) => void,
   ) {
     super();
     this.stdin = new Writable({
@@ -328,7 +329,7 @@ class HeldProcess extends EventEmitter implements SpawnedProcess {
     if (this.ended) sock.write(`${EOF_LINE}\n`, () => this.settled?.());
     if (this.killed && this.ended) sock.write(`${killLine("SIGTERM")}\n`);
     let buf = c.rest;
-    let exit: { code: number | null; signal: NodeJS.Signals | null } | undefined;
+    let exit: { code: number | null; signal: NodeJS.Signals | null; stderr?: string } | undefined;
     const lines = () => {
       let i;
       while ((i = buf.indexOf("\n")) >= 0) {
@@ -357,7 +358,10 @@ class HeldProcess extends EventEmitter implements SpawnedProcess {
     sock.on("data", (d: Buffer) => ((buf += d.toString("utf8")), lines()));
     sock.on("error", () => {});
     // No exit line: the holder died; the CLI went with its pipes.
-    sock.on("close", () => this.exited(exit?.code ?? (exit ? null : 1), exit?.signal ?? null));
+    sock.on("close", () => {
+      if (exit?.stderr) this.onStderr?.(exit.stderr);
+      this.exited(exit?.code ?? (exit ? null : 1), exit?.signal ?? null);
+    });
     sock.resume();
   }
 
@@ -385,7 +389,8 @@ class HeldProcess extends EventEmitter implements SpawnedProcess {
 
   /** No holder: the CLI runs as the daemon's own child, as before the holder. */
   local(s: SpawnOptions) {
-    const child = (this.child = spawnChild(s.command, s.args, { cwd: s.cwd, env: s.env as NodeJS.ProcessEnv, stdio: ["pipe", "pipe", "ignore"], windowsHide: true }));
+    const child = (this.child = spawnChild(s.command, s.args, { cwd: s.cwd, env: s.env as NodeJS.ProcessEnv, stdio: ["pipe", "pipe", "pipe"], windowsHide: true }));
+    const errors = stderrTail(child.stderr!);
     child.stdout!.pipe(this.stdout, { end: false });
     child.stdin!.on("error", () => {});
     for (const b of this.pending.splice(0)) child.stdin!.write(b);
@@ -393,7 +398,12 @@ class HeldProcess extends EventEmitter implements SpawnedProcess {
     this.settled?.();
     if (this.killed) child.kill("SIGTERM");
     child.on("error", (e) => this.emit("error", e));
-    child.on("exit", (code, signal) => this.exited(code, signal));
+    child.on("exit", (code, signal) =>
+      errors((stderr) => {
+        if (code && stderr) this.onStderr?.(stderr);
+        this.exited(code, signal);
+      }),
+    );
   }
 
   /**

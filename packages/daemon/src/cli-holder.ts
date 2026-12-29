@@ -6,7 +6,7 @@ import { chmodSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } 
 import { connect, createServer, type Server, type Socket } from "node:net";
 import { dirname } from "node:path";
 import { TurnWindow } from "./cli-holder-window.ts";
-import { EOF_LINE, REKEY_PREFIX, exitLine, HOLDER_SCHEMA, holderFile, holderSocket, schemaOverlap, type HeldEntry, type Hello, type Ready, type Schema } from "./cli-holder-proto.ts";
+import { EOF_LINE, REKEY_PREFIX, exitLine, HOLDER_SCHEMA, holderFile, holderSocket, schemaOverlap, type HeldEntry, type Hello, type Ready, type Schema, stderrTail } from "./cli-holder-proto.ts";
 
 /** A CLI the holder ended (Grace, eof, closeAll) that has not exited this long after its stdin closed gets SIGTERM. */
 export const TERM_AFTER_MS = 5000;
@@ -128,7 +128,7 @@ export function runHolder(o: HolderOpts) {
   const startCli = (op: Extract<Hello, { op: "spawn" }>, conn: Socket) => {
     let child: ChildProcess;
     try {
-      child = spawn(op.command, op.args, { cwd: op.cwd, env: op.env as NodeJS.ProcessEnv, stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+      child = spawn(op.command, op.args, { cwd: op.cwd, env: op.env as NodeJS.ProcessEnv, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     } catch (e) {
       conn.end(`${JSON.stringify({ ready, error: (e as Error).message })}\n`);
       return;
@@ -148,18 +148,19 @@ export function runHolder(o: HolderOpts) {
       }
     });
     child.stdin!.on("error", () => {});
+    const errors = stderrTail(child.stderr!);
     let reported = false;
-    const exited = (code: number | null, signal: string | null) => {
+    const exited = (code: number | null, signal: string | null, stderr?: string) => {
       if (reported) return;
       reported = true;
       clearTimeout(h.ending);
       if (held.get(h.key) === h) held.delete(h.key);
-      h.conn?.end(`${exitLine(code, signal)}\n`);
+      h.conn?.end(`${exitLine(code, signal, code ? stderr : undefined)}\n`);
       h.conn = undefined;
       linger();
     };
     child.on("error", (e) => (log(`cli ${op.key}: ${e.message}`), exited(null, null)));
-    child.on("exit", exited);
+    child.on("exit", (code, signal) => errors((stderr) => exited(code, signal, stderr)));
     bind(h, conn);
   };
 

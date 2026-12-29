@@ -202,6 +202,24 @@ describe("Session", () => {
     expect(s.info().state).toBe("error");
   });
 
+  it("revive: a failed session takes a prompt again and starts a new query", async () => {
+    let starts = 0;
+    const once = (o: never) => {
+      if (++starts > 1) return (fakeQuery as (o: never) => unknown)(o);
+      return Object.assign((async function* () { throw new Error("session is running in the background"); })(), { supportedCommands: async () => [], close: () => {} });
+    };
+    const s = new Session("/tmp", { query: once as never });
+    const events: Event[] = [];
+    s.subscribe(0, (e) => events.push(e));
+    s.prompt("hi");
+    await until(events, (e) => e.part.type === "session_state" && e.part.state === "error");
+    s.revive();
+    expect(s.info().state).toBe("idle");
+    s.prompt("again");
+    await until(events, (e) => e.part.type === "turn_result");
+    expect(starts).toBe(2);
+  });
+
   it("reattaches to the CLI the holder kept: the cut turn comes from its window once, runs on, and a redelivered permission request is one card", { tags: ["contract"] }, async () => {
     const id = randomUUID();
     // The daemon restarted mid-turn: the transcript has the second turn's prompt and its replies; the holder's window replays them live too

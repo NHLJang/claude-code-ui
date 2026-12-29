@@ -1,4 +1,5 @@
 // The CLI holder's wire contract (docs/spec.md "CLI holder", ADR 0017), shared by the holder process and the daemon's client. Erasable TypeScript only.
+import type { Readable } from "node:stream";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -29,7 +30,30 @@ export const EXIT_PREFIX = '{"type":"holder_exit"';
 /** A /clear moved the CLI to the session `key`: the holder keys it by that id from now on. */
 export const REKEY_PREFIX = '{"type":"holder_rekey"';
 export const rekeyLine = (key: string) => JSON.stringify({ type: "holder_rekey", key });
-export const exitLine = (code: number | null, signal: string | null) => JSON.stringify({ type: "holder_exit", code, signal });
+export const exitLine = (code: number | null, signal: string | null, stderr?: string) => JSON.stringify({ type: "holder_exit", code, signal, ...(stderr && { stderr }) });
+
+/** How much of the end of a CLI's stderr is kept for the message of a failed run. */
+const STDERR_TAIL = 2000;
+/** A process the CLI started can keep its stderr open after the CLI exited: no longer waited for. */
+const STDERR_WAIT_MS = 200;
+
+/** Reads (and so drains) `child.stderr`; `done` calls back with its last part once it ended, so an exit is not reported before the reason. */
+export function stderrTail(stderr: Readable) {
+  let tail = "";
+  stderr.setEncoding("utf8");
+  stderr.on("data", (d: string) => (tail = (tail + d).slice(-STDERR_TAIL)));
+  stderr.on("error", () => {});
+  return (done: (tail: string) => void) => {
+    if (stderr.readableEnded || stderr.destroyed) return done(tail.trim());
+    const end = () => {
+      clearTimeout(timer);
+      stderr.off("end", end);
+      done(tail.trim());
+    };
+    const timer = setTimeout(end, STDERR_WAIT_MS);
+    stderr.once("end", end);
+  };
+}
 
 const hash8 = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 8);
 

@@ -95,6 +95,16 @@ afterEach(async () => {
 });
 
 describe("CLI holder", () => {
+  it("a CLI that fails hands the daemon the end of its stderr before the exit, under the holder and without it", async () => {
+    const failing = { ...spawnOpts("s-err"), args: ["-e", "process.stderr.write('Error: session is running in the background\\n'); process.exit(1)"] };
+    for (const c of [client(), createHolderClient({ dir: join(dir, "none"), build: "test", idleCloseMinutes: 10, log: () => {}, command: [process.execPath, "-e", "process.exit(1)"] })]) {
+      const seen: string[] = [];
+      const p = c.spawner("s-err", undefined, undefined, (tail) => seen.push(tail))(failing);
+      expect(await exitOf(p)).toBe(1);
+      expect(seen).toEqual(["Error: session is running in the background"]);
+    }
+  });
+
   it("a CLI outlives its daemon connection; a new daemon reattaches to the same CLI and gets the turn window", async () => {
     const a = client();
     const p = a.spawner("s1")(spawnOpts("s1"));
