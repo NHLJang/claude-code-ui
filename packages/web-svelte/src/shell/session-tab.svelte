@@ -102,6 +102,9 @@
   onSendQueued={(itemId) => app.send.queueRequest({ type: "session.sendQueued", sessionId: s.id, itemId })}
   interrupted={app.conn.list.find((x) => x.id === s.id)?.interrupted}
   onResume={() => void app.send.sendPrompt(s.id, "continue", []).catch((e) => (app.conn.error = (e as Error).message))}
+  onDetach={engineOf(s) === "claude" ? () => request({ type: "session.detach", sessionId: s.id }) : undefined}
+  onAttach={() => request({ type: "session.attach", sessionId: s.id })}
+  attached={app.conn.list.some((x) => x.id === s.id && x.live !== false)}
   onClearInterrupted={() => request({ type: "session.clearInterrupted", sessionId: s.id }).catch((e) => (app.conn.error = (e as Error).message))}
   onCancelContinue={() => request({ type: "session.cancelContinue", sessionId: s.id }).catch((e) => (app.conn.error = (e as Error).message))}
   onInterrupt={() => request({ type: "session.interrupt", sessionId: s.id }).catch((e) => (app.conn.error = (e as Error).message))}

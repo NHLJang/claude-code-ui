@@ -104,6 +104,8 @@
     todos?: TodoItem[];
     /** Agents button in the toolbar (session view). */
     agents?: Snippet;
+    /** Buttons at the right end of the formatting row. */
+    tools?: Snippet;
     label: string;
     placeholder: string;
     autoFocus?: boolean;
@@ -117,7 +119,7 @@
     inputRef?: HTMLTextAreaElement | null /* bindable: ref -> $bindable element */;
   }
 
-  let { cwd, commands, models, modelFooter, model, onModel, effort, onEffort, mode, modes, caps, onMode, agent, agentList, subagents, onAgent, settingsDisabled, agentsFailed, onRetryAgents, onUpload, onPrompt, onColdSetting, onQueue, takeBack, onTaken, onBash, onSearch, insert, onInserted, treeRing, draft, draftKey, pasteTag, state: sendState = "idle", onInterrupt, usage, stats, todos, agents, label, placeholder, autoFocus, disabled, blocked, blockedIcon, queueing, inputRef = $bindable(null), onDialog, extraCommands = [], onAside, onQuickCompact }: Props = $props();
+  let { cwd, commands, models, modelFooter, model, onModel, effort, onEffort, mode, modes, caps, onMode, agent, agentList, subagents, onAgent, settingsDisabled, agentsFailed, onRetryAgents, onUpload, onPrompt, onColdSetting, onQueue, takeBack, onTaken, onBash, onSearch, insert, onInserted, treeRing, draft, draftKey, pasteTag, state: sendState = "idle", onInterrupt, usage, stats, todos, agents, tools, label, placeholder, autoFocus, disabled, blocked, blockedIcon, queueing, inputRef = $bindable(null), onDialog, extraCommands = [], onAside, onQuickCompact }: Props = $props();
 
   /** An error whose message the screen already shows elsewhere (the prompt box adds no line for it). */
   type ShownError = Error & { shown?: boolean };
@@ -712,6 +714,7 @@
   <!-- React moves focus into an open select menu (no ring); bits-ui keeps it on the trigger inside the box, so an open trigger drops the ring. -->
   <div class="relative flex flex-col rounded-xl border bg-card shadow-sm focus-within:ring-2 focus-within:ring-ring/50 has-[button[aria-expanded=true]]:focus-within:ring-0 {treeOver || treeRing ? 'ring-2 ring-ring' : ''} {lift ? '-mt-11' : ''}" data-testid="prompt-box" data-part="prompt-box">
     {#if !bash}<MarkdownToolbar bind:input {disabled} />{/if}
+    {#if tools}<div class="absolute top-2 right-2">{@render tools()}</div>{/if}
     {#if bash}
       <span data-testid="bash-mode" aria-hidden="true" class="pointer-events-none absolute top-4 left-4 font-mono text-sm text-muted-foreground pointer-coarse:text-base">!</span>
     {/if}

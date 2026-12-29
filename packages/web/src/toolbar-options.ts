@@ -38,3 +38,6 @@ export function nameDefaultModel(models: ModelInfo[], model: string, used?: stri
   const name = models.find((m) => m.value !== "default" && (m.value === used || m.resolvedModel === used))?.displayName ?? used;
   return models.map((m) => (m.value === "default" ? { ...m, displayName: `${m.displayName.replace(/\s*\(recommended\)\s*$/i, "")} · ${name}` } : m));
 }
+
+/** The shell line that resumes a Claude session in a terminal (POSIX quoting). */
+export const resumeCommand = (cwd: string, sessionId: string) => `cd '${cwd.replaceAll("'", `'\\''`)}' && claude --resume ${sessionId}`;

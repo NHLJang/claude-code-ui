@@ -75,6 +75,8 @@ export const ROUTES: { readonly [T in ClientMessage["type"]]: Route } = {
   "session.interrupt": SESSION,
   "session.cancelContinue": SESSION,
   "session.clearInterrupted": SESSION,
+  "session.detach": SESSION,
+  "session.attach": SESSION,
   "session.enqueue": SESSION,
   "session.dequeue": SESSION,
   "session.sendQueued": SESSION,

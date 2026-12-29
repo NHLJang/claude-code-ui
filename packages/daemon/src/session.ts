@@ -128,7 +128,9 @@ export type SessionOpts = Partial<Omit<SessionSettings, "agent">> & {
   /** Whether a terminal CLI process still runs a turn of this session (its own report): the quiet time then ends no external turn. */
   cliTurnRunning?: (id: string) => boolean;
   /** The live Claude Code processes with the session open, idle too (transcript.ts cliHolders): `sdk` = an SDK started it (ours or another daemon's), else a terminal CLI. A quick compact in place refuses while another holds it. */
-  cliHolders?: (id: string) => { pid: number; sdk: boolean }[];
+  cliHolders?: (id: string) => { pid: number; sdk: boolean; status?: string; job?: string }[];
+  /** Stops the Claude Code background job `job` (claude-job.ts); tests replace it. */
+  stopJob?: (job: string, env: NodeJS.ProcessEnv) => Promise<void>;
   /** The folders the CLI keeps plan files in for a session in `cwd` (plan-dirs.ts); absent: `.claude/plans`. */
   planDirs?: (cwd: string) => string[];
   /** The transcript's size and last main-chain record, read cheaply for the stale-turn check (GH-239). */
@@ -506,6 +508,9 @@ export class Session {
   /** An update restart waits for this session (docs/spec.md "Updates"). */
   restartWaits() {
     return this.run.restartWaits?.() ?? this.run.working();
+  }
+  async resumeCli() {
+    await this.run.resumeCli?.();
   }
   /** A prompt for a failed session tries again, in place: a reload would detach the open tabs. */
   revive() {

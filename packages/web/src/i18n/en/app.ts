@@ -623,6 +623,9 @@ export default {
   "app.paneKind.artifact": "Artifact",
   // App.tsx
   "app.main.newSession": "New session",
+  "app.terminal.attach": "Attach: take the session back here",
+  "app.terminal.detach": "Detach: continue in a terminal",
+  "app.terminal.detached": "Detached. The resume command is copied: paste it in a terminal.",
   "app.main.promptNotSent": "Prompt not sent: {message}",
   "app.firstSend.noAnswer": "The daemon did not answer. Check the connection and send again.",
   "app.main.sessionGone": "That session no longer exists in the daemon.",

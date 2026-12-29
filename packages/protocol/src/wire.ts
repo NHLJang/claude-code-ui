@@ -292,6 +292,10 @@ export type ClientMessage = { reqId: string; side?: string } & (
   | { type: "session.cancelContinue"; sessionId: string }
   /** GH-1287: removes the session's interrupted mark; reply {}. Never restores a session. */
   | { type: "session.clearInterrupted"; sessionId: string }
+  /** Ends the daemon's CLI of the session so a terminal can resume it; reply {}. Error session_busy while something runs. The next prompt resumes it here. */
+  | { type: "session.detach"; sessionId: string }
+  /** Starts the session's CLI again without a prompt (the opposite of session.detach). */
+  | { type: "session.attach"; sessionId: string }
   /** Queues a message: sent as a prompt when the session is next idle (docs/spec.md "Queued messages"). Reply `{ itemId }`; errors bad_prompt, bad_images, queue_full, session_not_live. */
   | { type: "session.enqueue"; sessionId: string; text: string; images?: string[] }
   /** Removes a queued message (Delete, Edit); reply `{ text, images, bash? }`; error unknown_item. */

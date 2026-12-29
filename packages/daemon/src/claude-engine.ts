@@ -49,6 +49,7 @@ import { perf, type PerfSpanHandle } from "./perf.ts";
 import { DeniedRetryError, followUp, followUpAlways, OneShots, retryKey } from "./denied-retry.ts";
 import { addLocalAllowRule, localSettingsFile, SettingsFileError } from "./local-settings.ts";
 import { interleaveRuns, type TranscriptEnd } from "./transcript.ts";
+import { stopJob } from "./claude-job.ts";
 import { BackgroundRunningError, gap, type CompactPlan, type Engine, type EngineSession, type Reply, type Restored } from "./engine.ts";
 import { markInlineStopped, openInlineTranscript, readInlineStopped, type InlineStopReason } from "./inline-transcript.ts";
 import { gitDirty, runInlineClaude, type InlineBridge } from "./inline-claude.ts";
@@ -949,6 +950,31 @@ export class ClaudeSession implements EngineSession {
   }
 
   /** `images`: data URLs already checked with imageBlock(). Returns the user_text part id. */
+  /**
+   * Before a prompt: a background job that holds this session and does nothing is stopped, else the new CLI is refused. A busy or
+   * waiting job is left alone (stopping it would cut its work), and the CLI's refusal reaches the user.
+   */
+  async ready() {
+    if (this.query) return;
+    const job = this.opts.cliHolders?.(this.id).find((h) => h.job && h.status === "idle")?.job;
+    if (!job) return;
+    console.log(`session ${this.id}: stopping the idle background job ${job}`);
+    await (this.opts.stopJob ?? stopJob)(job, this.cliEnv()).catch((e: unknown) => console.error(`session ${this.id}: claude stop ${job} failed:`, e));
+  }
+
+  /** The CLI again, without a prompt. A terminal that has the session open keeps it. */
+  async resumeCli() {
+    if (this.query) return;
+    if (!this.started) throw new Error("Nothing to attach yet: send a first message");
+    await this.ready();
+    const held = () => !!this.opts.cliHolders?.(this.id).some((h) => !h.sdk);
+    // A stopped job takes a moment to exit.
+    for (const until = Date.now() + 3000; held() && Date.now() < until; ) await sleep(100);
+    if (held()) throw new Error("A terminal still has this session open: exit it there first");
+    await this.sync();
+    if (!this.query && this.session.isLive()) this.start(false);
+  }
+
   prompt(text: string, images: string[] = []): string {
     if (!this.session.isLive()) throw new Error(`session ${this.id} is not live (${this.session.currentState()})`);
     if (this.bashRun) throw new Error("a shell command is running: stop it first");

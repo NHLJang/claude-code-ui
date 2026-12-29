@@ -189,7 +189,7 @@ export function cliTurnRunning(claudeDir: string, sessionId: string, anyStatus =
 }
 
 /** The live Claude Code processes with session `sessionId` open (see `cliTurnRunning`): `sdk` when an SDK started it (entrypoint `sdk-ts`), else a terminal CLI. */
-export function cliHolders(claudeDir: string, sessionId: string, procRoot = "/proc"): { pid: number; sdk: boolean; status?: string }[] {
+export function cliHolders(claudeDir: string, sessionId: string, procRoot = "/proc"): { pid: number; sdk: boolean; status?: string; job?: string }[] {
   const dir = join(claudeDir, "sessions");
   let names: string[];
   try {
@@ -199,8 +199,8 @@ export function cliHolders(claudeDir: string, sessionId: string, procRoot = "/pr
   }
   return names.flatMap((n) => {
     try {
-      const { pid, sessionId: id, status, entrypoint, procStart } = JSON.parse(readFileSync(join(dir, n), "utf8"));
-      return id === sessionId && alive(pid) && !reused(procRoot, pid, procStart) ? [{ pid, sdk: typeof entrypoint === "string" && entrypoint.startsWith("sdk"), ...(typeof status === "string" && { status }) }] : [];
+      const { pid, sessionId: id, status, entrypoint, procStart, kind, jobId } = JSON.parse(readFileSync(join(dir, n), "utf8"));
+      return id === sessionId && alive(pid) && !reused(procRoot, pid, procStart) ? [{ pid, sdk: typeof entrypoint === "string" && entrypoint.startsWith("sdk"), ...(typeof status === "string" && { status }), ...(kind === "bg" && typeof jobId === "string" && /^\w[\w-]*$/.test(jobId) && { job: jobId }) }] : [];
     } catch {
       return [];
     }

@@ -625,6 +625,9 @@ export default {
   "app.paneKind.artifact": "Artifact",
   // App.tsx
   "app.main.newSession": "Phiên mới",
+  "app.terminal.attach": "Gắn lại: tiếp tục phiên ở đây",
+  "app.terminal.detach": "Tách: tiếp tục trong terminal",
+  "app.terminal.detached": "Đã tách. Lệnh tiếp tục đã được sao chép: dán vào terminal.",
   "app.main.promptNotSent": "Chưa gửi prompt: {message}",
   "app.firstSend.noAnswer": "Daemon không trả lời. Kiểm tra kết nối rồi gửi lại.",
   "app.main.sessionGone": "Phiên này không còn trong daemon.",

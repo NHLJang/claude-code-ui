@@ -66,6 +66,7 @@
   import type { PermissionAnswer } from "../composer/permission.types.ts";
   import PermissionPanel from "../composer/permission.svelte";
   import PromptBox from "../composer/prompt-box.svelte";
+  import DetachButton from "../composer/toolbar-detach.svelte";
   import QuestionPanel from "../composer/question.svelte";
   import QueueChips from "../composer/queue-chips.svelte";
   import StatusBar from "../composer/status-bar.svelte";
@@ -87,6 +88,11 @@
     onStopRun?: (id: string) => Promise<unknown>;
     /** Run in background of a Bash card (GH-440); rejects with the daemon's error. Undefined: no button. */
     onBackgroundShell?: (toolUseId: string) => Promise<unknown>;
+    /** Claude sessions: hand over to a terminal (session.detach). */
+    onDetach?: () => Promise<unknown>;
+    onAttach?: () => Promise<unknown>;
+    /** The daemon has a CLI process for the session (the list item's `live`). */
+    attached?: boolean;
     /** The answer to an Assistant `access_request` card (Approve or Deny); absent = no buttons. */
     onAssistantAccess?: (requestId: string, approve: boolean, items?: string[]) => Promise<unknown>;
     /** The engine can move a running inline task to the background (Claude): its card shows Run in background (GH-1075). */
@@ -242,6 +248,9 @@
     onDiscussStart,
     onOpenPoint,
     onNotice,
+    onDetach,
+    onAttach,
+    attached = false,
     onLoadOlder,
     loadingOlder,
     syncing = false,
@@ -711,6 +720,7 @@
         queueing={!off && !view.externalTurn && isClearing}
         blockedIcon={off ? offIcon : !view.externalTurn && isClearing ? blockedIcon : undefined}
         agents={agentsButton}
+        tools={onDetach ? detachButton : undefined}
         label={t("app.prompt.label")}
         bind:inputRef={prompt}
         placeholder={isPhone.current
@@ -734,6 +744,10 @@
 
 {#snippet offIcon()}
   <PowerOffIcon aria-hidden="true" class="size-4 shrink-0 text-muted-foreground" />
+{/snippet}
+
+{#snippet detachButton()}
+  {#key session.id}<DetachButton sessionId={session.id} cwd={session.cwd} {attached} onDetach={onDetach!} onAttach={onAttach!} {onNotice} />{/key}
 {/snippet}
 
 {#snippet agentsButton()}

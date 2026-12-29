@@ -3449,3 +3449,30 @@ describe("Session permission reason", () => {
     expect(reasons).toEqual([["t-hook", "1. step"], ["t-rule", undefined]]);
   });
 });
+
+describe("Session background job", () => {
+  it("ready() stops an idle background job that holds the session; a busy job and a terminal CLI are left alone", async () => {
+    let holders: { pid: number; sdk: boolean; status?: string; job?: string }[] = [];
+    const stopJob = vi.fn(async (_job: string) => {});
+    const s = new Session("/tmp", { query: fakeQuery as never, cliHolders: () => holders, stopJob });
+    for (holders of [[{ pid: 1, sdk: false, status: "busy", job: "aaaa" }], [{ pid: 1, sdk: false, status: "waiting", job: "aaaa" }], [{ pid: 1, sdk: false, status: "idle" }]]) await s.ready("hi", []);
+    expect(stopJob).not.toHaveBeenCalled();
+    holders = [{ pid: 1, sdk: false, status: "idle", job: "bbbb" }];
+    await s.ready("hi", []);
+    expect(stopJob.mock.calls.map((c) => c[0])).toEqual(["bbbb"]);
+  });
+
+  it("resumeCli() starts the CLI without a prompt, and refuses while a terminal holds the session", async () => {
+    let holders: { pid: number; sdk: boolean }[] = [];
+    const s = new Session("/tmp", { query: fakeQuery as never, cliHolders: () => holders });
+    s.prompt("hello");
+    await vi.waitFor(() => expect(s.releaseQuery()).toBe(true));
+    holders = [{ pid: 1, sdk: false }];
+    await expect(s.resumeCli()).rejects.toThrow("terminal");
+    expect(s.live()).toBe(false);
+    holders = [];
+    await s.resumeCli();
+    expect(s.live()).toBe(true);
+    await s.close();
+  }, 10_000);
+});

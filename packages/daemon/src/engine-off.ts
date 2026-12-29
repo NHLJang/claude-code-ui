@@ -30,7 +30,7 @@ export const WHILE_OFF: { readonly [T in SessionRequest]: "allowed" | "off" } = 
   "session.stopShell": "allowed",
   "session.dequeue": "allowed",
   "session.cancelContinue": "allowed",
-  "session.clearInterrupted": "allowed",
+  "session.clearInterrupted": "allowed", "session.detach": "allowed",
   "discussion.cancelSend": "allowed",
   // The page in front, not a request about the session.
   "push.focus": "allowed",
@@ -38,6 +38,7 @@ export const WHILE_OFF: { readonly [T in SessionRequest]: "allowed" | "off" } = 
   "assistant.access": "allowed",
   "assistant.unwatch": "allowed",
   "session.prompt": "off",
+  "session.attach": "off",
   "session.bash": "off",
   "session.enqueue": "off",
   "session.sendQueued": "off",

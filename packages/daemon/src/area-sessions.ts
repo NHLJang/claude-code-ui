@@ -582,6 +582,23 @@ export function createSessionsArea(ctx: SessionsAreaContext, conn: Connection): 
     if (turnMarks.clear(msg.sessionId)) broadcast({ type: "sessions.changed" });
     return r.reply({});
   };
+  const detach = async (msg: Msg<"session.detach">, r: Respond) => {
+    // No find(): a session that is not loaded has no CLI to end.
+    const s = sessions.get(msg.sessionId);
+    if (s?.live() && !s.releaseQuery()) return r.fail("session_busy", "Wait until the session is idle, then detach");
+    return r.reply({});
+  };
+  const attach = async (msg: Msg<"session.attach">, r: Respond) => {
+    const s = await find(r, msg.sessionId);
+    if (!s) return;
+    try {
+      s.revive();
+      await s.resumeCli();
+    } catch (e) {
+      return r.fail("attach_failed", (e as Error).message);
+    }
+    return r.reply({});
+  };
   const interrupt = async (msg: Msg<"session.interrupt">, r: Respond) => {
     const s = await find(r, msg.sessionId);
     if (!s) return;
@@ -1150,6 +1167,8 @@ export function createSessionsArea(ctx: SessionsAreaContext, conn: Connection): 
     "uploads.export": exportUploads,
     "session.cancelContinue": cancelContinue,
     "session.clearInterrupted": clearInterrupted,
+    "session.detach": detach,
+    "session.attach": attach,
     "session.interrupt": interrupt,
     "session.stopSubagent": stopSubagent,
     "session.backgroundShell": backgroundShell,

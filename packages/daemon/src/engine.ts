@@ -113,6 +113,8 @@ export interface EngineSession {
   restartWaits?(): boolean;
   /** Takes prompts again after a failed run (state `error`): the next one starts a new process. Absent: the session stays failed until it is loaded again. */
   revive?(): void;
+  /** Starts the CLI without a prompt (session.attach); rejects with why it cannot. */
+  resumeCli?(): Promise<void>;
   takesQueued(): boolean;
   /** Quick compact in place (`quickCompactInPlace`): why the session cannot be compacted now (a turn or background task runs); undefined when it can. An Engine whose flag is a gap returns its reason. */
   compactBlock(): string | undefined;
