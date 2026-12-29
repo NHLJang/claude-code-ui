@@ -10,21 +10,21 @@
 - The model picker and settings name the model and effort behind a "Default" choice.
 - A failed Claude run shows why, and the failed session takes a new prompt.
 - A `PreToolUse` hook's explanation shows on the permission card.
-- Move a session between the app and a terminal: a plug button detaches and attaches it, and a prompt stops an idle background job that holds it.
-- Text size setting for the chat (Settings › Appearance).
-- Tool and thinking rows are dimmed, so Claude's replies stand out.
+
+  <img alt="A permission card with the hook's explanation outlined above the command" src="docs/fork/permission.png" width="390">
+
+- Move a session between the app and a terminal: a plug button (top right below) detaches and attaches it, and a prompt stops an idle background job that holds it.
 - The predicted next prompt shows in the prompt box (turn on **Next for you**; Tab accepts it).
 
-<table>
-<tr>
-<td valign="top"><b>Suggested next prompt, and the plug that detaches the session</b><br><img alt="A suggested prompt chip with a Tab key, and a green plug button at the top right of the prompt box" src="docs/fork/suggestion-and-plug.png" width="390"></td>
-<td valign="top"><b>Dim tool rows, bright replies</b><br><img alt="Three dimmed tool rows above a reply in bright text" src="docs/fork/tool-rows.png" width="390"></td>
-</tr>
-<tr>
-<td valign="top"><b>A hook's explanation before you allow a command</b><br><img alt="A permission card with the hook's explanation outlined above the command" src="docs/fork/permission.png" width="390"></td>
-<td valign="top"><b>Chat text size</b> (Settings › Appearance)<br><img alt="The Text size setting with Small, Default, Large and Extra large" src="docs/fork/text-size.png" width="390"></td>
-</tr>
-</table>
+  <img alt="A suggested prompt chip with a Tab key, and a green plug button at the top right of the prompt box" src="docs/fork/suggestion-and-plug.png" width="390">
+
+- Tool and thinking rows are dimmed, so Claude's replies stand out.
+
+  <img alt="Three dimmed tool rows above a reply in bright text" src="docs/fork/tool-rows.png" width="390">
+
+- Text size setting for the chat (Settings › Appearance).
+
+  <img alt="The Text size setting with Small, Default, Large and Extra large" src="docs/fork/text-size.png" width="390">
 
 <sub>Screenshots use a made-up demo project.</sub>
 
