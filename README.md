@@ -1,5 +1,20 @@
 # claude-code-ui
 
+> [!IMPORTANT]
+> **This is a cloned copy of [cuonghuunguyen/claude-code-ui](https://github.com/cuonghuunguyen/claude-code-ui) by Cuong Huu Nguyen**, with a few extra changes. All credit for the app goes to the original author; it stays under the [MIT license](LICENSE). This copy is not maintained by or affiliated with him.
+>
+> The badges, docs site and `npm install` instructions below belong to the original and **do not include these changes**. To get them, run from a clone: `npm install`, then `npm start`.
+
+## Added in this copy
+
+- The model picker and settings name the model and effort behind a "Default" choice.
+- A failed Claude run shows why, and the failed session takes a new prompt.
+- A `PreToolUse` hook's explanation shows on the permission card.
+- Move a session between the app and a terminal: a plug button detaches and attaches it, and a prompt stops an idle background job that holds it.
+- Text size setting for the chat (Settings › Appearance).
+- Tool and thinking rows are dimmed, so Claude's replies stand out.
+- The predicted next prompt shows in the prompt box (turn on **Next for you**; Tab accepts it).
+
 [![npm](https://img.shields.io/npm/v/claude-code-ui)](https://www.npmjs.com/package/claude-code-ui)
 [![license](https://img.shields.io/npm/l/claude-code-ui)](https://github.com/cuonghuunguyen/claude-code-ui/blob/main/LICENSE)
 [![docs](https://img.shields.io/badge/docs-claudecodeui.cuonghuunguyen.app-blue)](https://claudecodeui.cuonghuunguyen.app/)
