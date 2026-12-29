@@ -244,9 +244,32 @@ div:has(> [data-part="backdrop"], > [data-effect-layer="below"]) { isolation: is
 /* Session timeline text (OpenCode markdown.css): system sans 14px / 160%. */
 .timeline {
   font-family: var(--font-timeline);
-  font-size: 14px;
+  font-size: calc(14px * var(--chat-scale, 1));
   line-height: 1.6;
 }
+
+/* Settings > Appearance > Text size (chat-text.ts). `@theme inline` compiles text-sm and text-xs to fixed px, so the classes are restated here. */
+.timeline,
+[data-part="prompt-box"] textarea {
+  --text-base: calc(1rem * var(--chat-scale, 1));
+  --text-lg: calc(1.125rem * var(--chat-scale, 1));
+  --text-xl: calc(1.25rem * var(--chat-scale, 1));
+  --text-2xl: calc(1.5rem * var(--chat-scale, 1));
+}
+.timeline .text-sm, [data-part="prompt-box"] textarea.text-sm { font-size: calc(13px * var(--chat-scale, 1)); line-height: var(--tw-leading, calc(20px * var(--chat-scale, 1))); }
+.timeline .text-xs, [data-part="prompt-box"] textarea.text-xs { font-size: calc(11px * var(--chat-scale, 1)); line-height: var(--tw-leading, calc(16px * var(--chat-scale, 1))); }
+.timeline .text-\[10px\] { font-size: calc(10px * var(--chat-scale, 1)); }
+.timeline .text-\[11px\] { font-size: calc(11px * var(--chat-scale, 1)); }
+.timeline .text-\[12px\] { font-size: calc(12px * var(--chat-scale, 1)); }
+.timeline .text-\[13px\] { font-size: calc(13px * var(--chat-scale, 1)); }
+.timeline .text-\[14px\] { font-size: calc(14px * var(--chat-scale, 1)); }
+.timeline .text-\[15px\] { font-size: calc(15px * var(--chat-scale, 1)); }
+
+/* Tool and thinking rows read quieter than Claude's text: small and dim until hovered, focused or opened; a failed or denied call stays full. */
+.timeline :is([data-testid="tool-card"], [data-testid="context-group"], [data-testid="signal-fold"], [data-testid="thinking-block"]) [data-slot="collapsible-trigger"] { font-size: calc(12px * var(--chat-scale, 1)); opacity: 0.55; }
+.timeline :is([data-testid="tool-card"], [data-testid="context-group"], [data-testid="signal-fold"], [data-testid="thinking-block"]) [data-slot="collapsible-trigger"] * { font-size: inherit; font-weight: var(--font-weight-normal); }
+.timeline :is([data-testid="tool-card"], [data-testid="context-group"], [data-testid="signal-fold"], [data-testid="thinking-block"]) [data-slot="collapsible-trigger"]:is(:hover, :focus-visible, [data-state="open"]),
+.timeline [data-testid="tool-card"]:is([data-status="error"], [data-status="denied"]) [data-slot="collapsible-trigger"] { opacity: 1; }
 
 /*
  * Neon theme decoration (colours: themes.ts): a cyberpunk HUD. Scoped to :root[data-theme="neon"].

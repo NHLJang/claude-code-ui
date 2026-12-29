@@ -55,6 +55,16 @@ const key = (box: HTMLElement, init: KeyboardEventInit) => {
 };
 
 describe("prompt box", () => {
+  it("a suggested prompt shows over an empty box; Tab fills it in without sending", () => {
+    const onPrompt = vi.fn(async () => {});
+    const { box, byId } = render({ onPrompt, suggestion: "yes, do it" });
+    expect(byId("prompt-suggestion")!.textContent).toContain("yes, do it");
+    key(box, { key: "Tab" });
+    expect(box.value).toBe("yes, do it");
+    expect(byId("prompt-suggestion")).toBeNull();
+    expect(onPrompt).not.toHaveBeenCalled();
+  });
+
   it("Enter sends the text and clears the box; a failed prompt goes back with the error", async () => {
     const onPrompt = vi.fn(() => Promise.reject(new Error("no session s1")));
     const { box, byId } = render({ onPrompt });

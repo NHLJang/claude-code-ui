@@ -2,6 +2,7 @@
   import type { Settings } from "@claude-ui/protocol";
   import type { Request } from "@web/client.ts";
   import { enabledAddons } from "@web/addons.ts";
+  import { CHAT_TEXT, loadChatText, saveChatText, type ChatText } from "@web/chat-text.ts";
   import { BUBBLE_EVENT, loadBubblePrefs, saveBubblePrefs } from "@web/assistant-bubble.ts";
   import { getThemeOptions, setColorTheme, setThemeOption } from "@web/theme.ts";
   import { addonThemes, THEMES, type ThemeId } from "@web/themes.ts";
@@ -29,6 +30,7 @@
     void optionsRev;
     return getThemeOptions(list.find((th) => th.id === id));
   });
+  let chatText = $state(loadChatText());
   // The Assistant bubble (per browser): the overlay stays reachable by Ctrl+Alt+A while it is hidden.
   let bubble = $state(loadBubblePrefs());
   $effect(() => {
@@ -71,6 +73,22 @@
   {#each options as o (o.id)}
     <OptionRow {o} onSet={(v) => (setThemeOption(id, o.id, v), optionsRev++)} />
   {/each}
+  <div class="flex items-center gap-3 border-t py-2 max-md:min-h-11">
+    <div class="min-w-0 flex-1">
+      <span id="settings-chat-text-label" class="block text-sm">{t("settings.chatText.label")}</span>
+      <span id="settings-chat-text-hint" class="block text-muted-foreground text-xs">{t("settings.chatText.hint")}</span>
+    </div>
+    <Select value={chatText} items={CHAT_TEXT} onValueChange={(v) => v && saveChatText((chatText = v as ChatText))}>
+      <SelectTrigger aria-labelledby="settings-chat-text-label" aria-describedby="settings-chat-text-hint" data-testid="settings-chat-text" class="w-44 max-md:data-[size=default]:h-11">
+        <SelectValue>{#snippet children(v)}{CHAT_TEXT.find((s) => s.value === v)?.label ?? v}{/snippet}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {#each CHAT_TEXT as s (s.value)}
+          <SelectItem value={s.value} label={s.label} data-testid="settings-chat-text-{s.value}">{s.label}</SelectItem>
+        {/each}
+      </SelectContent>
+    </Select>
+  </div>
   <div class="flex items-center gap-3 border-t py-2 max-md:min-h-11">
     <div class="min-w-0 flex-1">
       <span id="settings-assistant-bubble-label" class="block text-sm">{t("settings.appearance.assistantBubble")}</span>

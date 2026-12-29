@@ -106,6 +106,8 @@
     agents?: Snippet;
     /** Buttons at the right end of the formatting row. */
     tools?: Snippet;
+    /** The predicted next prompt (prompt_suggestion): a chip over an empty box. */
+    suggestion?: string;
     label: string;
     placeholder: string;
     autoFocus?: boolean;
@@ -119,7 +121,7 @@
     inputRef?: HTMLTextAreaElement | null /* bindable: ref -> $bindable element */;
   }
 
-  let { cwd, commands, models, modelFooter, model, onModel, effort, onEffort, mode, modes, caps, onMode, agent, agentList, subagents, onAgent, settingsDisabled, agentsFailed, onRetryAgents, onUpload, onPrompt, onColdSetting, onQueue, takeBack, onTaken, onBash, onSearch, insert, onInserted, treeRing, draft, draftKey, pasteTag, state: sendState = "idle", onInterrupt, usage, stats, todos, agents, tools, label, placeholder, autoFocus, disabled, blocked, blockedIcon, queueing, inputRef = $bindable(null), onDialog, extraCommands = [], onAside, onQuickCompact }: Props = $props();
+  let { cwd, commands, models, modelFooter, model, onModel, effort, onEffort, mode, modes, caps, onMode, agent, agentList, subagents, onAgent, settingsDisabled, agentsFailed, onRetryAgents, onUpload, onPrompt, onColdSetting, onQueue, takeBack, onTaken, onBash, onSearch, insert, onInserted, treeRing, draft, draftKey, pasteTag, state: sendState = "idle", onInterrupt, usage, stats, todos, agents, tools, suggestion, label, placeholder, autoFocus, disabled, blocked, blockedIcon, queueing, inputRef = $bindable(null), onDialog, extraCommands = [], onAside, onQuickCompact }: Props = $props();
 
   /** An error whose message the screen already shows elsewhere (the prompt box adds no line for it). */
   type ShownError = Error & { shown?: boolean };
@@ -524,6 +526,11 @@
   const ondragleave = (e: DragEvent & { currentTarget: HTMLElement }) => {
     if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) treeOver = false;
   };
+  const suggested = $derived(!text && !bash && !disabled && !blocked ? suggestion : undefined);
+  const acceptSuggestion = () => {
+    edit(suggested!);
+    input?.focus();
+  };
   const onkeydown = (e: KeyboardEvent & { currentTarget: HTMLTextAreaElement }) => {
     // Enter commits the composition, Esc cancels it, arrows pick IME candidates: never send, pick, dismiss or switch modes then.
     if (composing || isImeKey(e)) return;
@@ -533,6 +540,10 @@
     if (onBash && !bash && !pasteRefs(text).length && e.key === "!" && !e.ctrlKey && !e.metaKey && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) {
       e.preventDefault();
       return void (bash = true);
+    }
+    if (suggested && e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      return acceptSuggestion();
     }
     // Esc answers the cold-cache dock like its Send, unless the slash or mention menu is open: the menu takes it first.
     if (coldOffer && e.key === "Escape" && !pickerOpen) {
@@ -717,6 +728,12 @@
     {#if tools}<div class="absolute top-2 right-2">{@render tools()}</div>{/if}
     {#if bash}
       <span data-testid="bash-mode" aria-hidden="true" class="pointer-events-none absolute top-4 left-4 font-mono text-sm text-muted-foreground pointer-coarse:text-base">!</span>
+    {/if}
+    {#if suggested}
+      <button type="button" title={suggested} class="mx-4 mt-3 flex max-w-[calc(100%-2rem)] cursor-pointer items-center gap-2 self-start rounded-full border px-2.5 py-1 text-left text-muted-foreground text-xs outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11" onclick={acceptSuggestion} data-testid="prompt-suggestion">
+        <span class="truncate">{suggested}</span>
+        <kbd class="shrink-0 rounded border px-1 font-mono text-[11px] pointer-coarse:hidden">Tab</kbd>
+      </button>
     {/if}
     <textarea
       role="combobox"

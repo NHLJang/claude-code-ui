@@ -3187,6 +3187,12 @@ describe("Next for you (GH-305)", { tags: ["regression"] }, () => {
     expect(suggestions(t.events)).toEqual(["run the tests", null]);
   });
 
+  it("the CLI is told to send suggestions only while the setting is on", async () => {
+    const flag = async (on: boolean) => (await setup({ promptSuggestions: () => on })).options().env!.CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION;
+    expect(await flag(true)).toBe("1");
+    expect(await flag(false)).toBeUndefined();
+  });
+
   it("a suggestion that arrives while the setting is off is dropped (a session started while it was on)", async () => {
     let on = true;
     const t = await setup({ promptSuggestions: () => on });

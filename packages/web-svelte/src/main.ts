@@ -9,6 +9,7 @@ import { parsePendingPopup } from "@web/popup-window.ts";
 import { reloadOnStalePage } from "@web/preload-reload.ts";
 import { stallLog } from "@web/stall-log.ts";
 import { applyColorTheme, applyTheme, loadColorTheme, loadPref } from "@web/theme.ts";
+import { initChatText } from "@web/chat-text.ts";
 import PopupPending from "./shell/popup-pending.svelte";
 import App from "./shell/app-root.svelte";
 import "./index.css";
@@ -27,6 +28,7 @@ startFrameCap();
 // Before the first render, so a dark theme does not flash light. App's effect owns the "system" listener; stop this one.
 applyColorTheme(loadColorTheme());
 applyTheme(loadPref())();
+initChatText();
 
 // Pasting the pairing URL into an already open tab only changes the fragment; reload to reconnect with the token.
 addEventListener("hashchange", () => location.hash.includes("token=") && location.reload());

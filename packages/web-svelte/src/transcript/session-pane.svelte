@@ -721,6 +721,7 @@
         blockedIcon={off ? offIcon : !view.externalTurn && isClearing ? blockedIcon : undefined}
         agents={agentsButton}
         tools={onDetach ? detachButton : undefined}
+        suggestion={turnRunning ? undefined : view.suggestion}
         label={t("app.prompt.label")}
         bind:inputRef={prompt}
         placeholder={isPhone.current

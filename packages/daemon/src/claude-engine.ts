@@ -724,6 +724,8 @@ export class ClaudeSession implements EngineSession {
         env: {
           CLAUDE_CODE_ENABLE_TODO_TOOLS: "1",
           CLAUDE_CODE_ENABLE_TASKS: "0",
+          // Without it the CLI sends no prompt_suggestion to the SDK, whatever `promptSuggestions` says.
+          ...(this.opts.promptSuggestions?.() && { CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION: "1" }),
           CLAUDE_CODE_ARTIFACT: "1",
           ...this.cliEnv(),
           // The CLI's fork gate (CLI 2.1.285, undocumented): unset it is on only for an interactive CLI. Explicit "0" so an inherited value cannot turn it on.
