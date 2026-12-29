@@ -1,11 +1,11 @@
 # claude-code-ui
 
 > [!IMPORTANT]
-> **This is a cloned copy of [cuonghuunguyen/claude-code-ui](https://github.com/cuonghuunguyen/claude-code-ui) by Cuong Huu Nguyen**, with a few extra changes. All credit for the app goes to the original author; it stays under the [MIT license](LICENSE). This copy is not maintained by or affiliated with him.
+> **Cloned on 29 December 2026 from [cuonghuunguyen/claude-code-ui](https://github.com/cuonghuunguyen/claude-code-ui) by Cuong Huu Nguyen.** His code was the starting point; from that date this is a separate project. It is not a fork, does not follow the original, and is not maintained by or affiliated with him. Credit for the app as of that date goes to him, and it stays under the [MIT license](LICENSE).
 >
-> The badges, docs site and `npm install` instructions below belong to the original and **do not include these changes**. To get them, run from a clone: `npm install`, then `npm start`.
+> The badges, docs site and `npm install` instructions below belong to the original and **do not include the changes made here**. To get them, run from a clone: `npm install`, then `npm start`.
 
-## Added in this copy
+## Added since the clone (29 December 2026)
 
 - The model picker and settings name the model and effort behind a "Default" choice.
 - A failed Claude run shows why, and the failed session takes a new prompt.
@@ -14,6 +14,19 @@
 - Text size setting for the chat (Settings › Appearance).
 - Tool and thinking rows are dimmed, so Claude's replies stand out.
 - The predicted next prompt shows in the prompt box (turn on **Next for you**; Tab accepts it).
+
+<table>
+<tr>
+<td valign="top"><b>Suggested next prompt, and the plug that detaches the session</b><br><img alt="A suggested prompt chip with a Tab key, and a green plug button at the top right of the prompt box" src="docs/fork/suggestion-and-plug.png" width="390"></td>
+<td valign="top"><b>Dim tool rows, bright replies</b><br><img alt="Three dimmed tool rows above a reply in bright text" src="docs/fork/tool-rows.png" width="390"></td>
+</tr>
+<tr>
+<td valign="top"><b>A hook's explanation before you allow a command</b><br><img alt="A permission card with the hook's explanation outlined above the command" src="docs/fork/permission.png" width="390"></td>
+<td valign="top"><b>Chat text size</b> (Settings › Appearance)<br><img alt="The Text size setting with Small, Default, Large and Extra large" src="docs/fork/text-size.png" width="390"></td>
+</tr>
+</table>
+
+<sub>Screenshots use a made-up demo project.</sub>
 
 [![npm](https://img.shields.io/npm/v/claude-code-ui)](https://www.npmjs.com/package/claude-code-ui)
 [![license](https://img.shields.io/npm/l/claude-code-ui)](https://github.com/cuonghuunguyen/claude-code-ui/blob/main/LICENSE)
