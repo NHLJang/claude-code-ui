@@ -47,7 +47,7 @@
     turnRunning: boolean;
     /** The answer of each folded brief or outcome prompt (back-marks `foldBriefTurns`). */
     answers: Map<string, string>;
-    /** The turn-end replies by part id (back-marks `turnReplies`). */
+    /** The discussable replies of finished turns by part id (back-marks `turnReplies`). */
     replies: Map<string, ReplyFields>;
     /** Discussion mode: undefined where the session cannot fork. */
     discussion?: { request: (m: Record<string, unknown>) => Promise<unknown>; onStart: (d: { partId: string; title: string; reply: string }) => void; onOpenPoint: (p: DiscussionPoint) => void };
@@ -72,7 +72,7 @@
   const part = $derived(item.kind === "part" ? item.part : undefined);
   const mark = $derived(part?.type === "assistant_text" ? markOf(backMarks, session.id, part.id) : undefined);
   const discussed = $derived(part?.type === "assistant_text" && discussion ? discussionsOfPart(discussionsAll, session.id, part.id) : []);
-  // A turn-end reply of a session that can fork carries its Points' highlights and takes a selection as a Point (`data-discuss-part`).
+  // A discussable reply of a session that can fork carries its Points' highlights and takes a selection as a Point (`data-discuss-part`).
   const replyD = $derived(part?.type === "assistant_text" && discussion ? replies.get(part.id) : undefined);
   const reply = $derived(copyText && onBack ? markFields(items, index) : undefined);
   const openD = $derived(discussion ? openDiscussion(discussionsAll, session.id) : undefined);

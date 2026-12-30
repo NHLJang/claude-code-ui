@@ -33,13 +33,13 @@ const user = (id: string, t: string): Part => ({ type: "user_text", id, text: t,
 const disc = (extra: Partial<Discussion> = {}): Discussion => ({ id: "d1", partId: "m2:0", at: 1, title: "Reply", state: "active", points: [{ id: "p1", at: 1, sessionId: "a1", title: "q", status: "done", outcome: "Use A." }], ...extra });
 const click = (e: Element | null | undefined) => act(async () => void (e as HTMLElement).click());
 
-it("the turn-end reply is wrapped for highlights and the selection button although the turn's result row follows it; an earlier text of the turn is not", async () => {
-  await render(view([user("u1", "go"), text("m1:0", "First"), text("m2:0", "The final reply"), turnResult()]));
+it("the last 5 texts of a finished turn take a selection, older ones do not; the action row stays on the final reply", async () => {
+  await render(view([user("u1", "go"), ...[1, 2, 3, 4, 5, 6].map((n) => text(`m${n}:0`, `Text ${n}`)), turnResult()]));
   const wraps = [...el.querySelectorAll<HTMLElement>("[data-discuss-part]")];
-  expect(wraps.map((w) => w.dataset.discussPart)).toEqual(["m2:0"]);
-  expect(wraps[0]!.textContent).toContain("The final reply");
+  expect(wraps.map((w) => w.dataset.discussPart)).toEqual(["m2:0", "m3:0", "m4:0", "m5:0", "m6:0"]);
+  expect(wraps[0]!.textContent).toContain("Text 2");
   expect(wraps[0]!.dataset.discussOwner).toBe("s1");
-  expect(el.querySelector("[data-discuss-button]")).not.toBeNull();
+  expect([...el.querySelectorAll<HTMLElement>("[data-discuss-button]")].map((b) => b.dataset.discussButton)).toEqual(["m6:0"]);
 });
 
 it("a whole-reply Point shows a chip under the reply that opens the outcome card; Open discussion goes to the Point", async () => {

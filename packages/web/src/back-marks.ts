@@ -140,9 +140,13 @@ export function markFields(items: readonly Item[], index: number): { partId: str
   return { partId: reply.id, title, ...(lineOf(reply.text, true) && { lastLine: lineOf(reply.text, true) }), ...(prompt && { prompt }) };
 }
 
+/** How many of a finished turn's last assistant texts take a Discuss selection. */
+const DISCUSSABLE_PER_TURN = 5;
+
 /**
- * The turn-end replies of a timeline by part id: for each finished turn (the next item is a prompt or a shell command, or it is the last and nothing runs) the reply `markFields` finds.
- * The reply is the assistant text; the turn's result footer comes after it, so the row that carries the Discuss selection and highlights is found by this id, not by the last item of the turn.
+ * The discussable replies of a timeline by part id: of each finished turn (the next item is a prompt or a shell command, or it is the last and nothing runs)
+ * the last `DISCUSSABLE_PER_TURN` assistant texts, those written between tool calls included.
+ * The turn's result footer comes after its reply, so the row that carries the Discuss selection and highlights is found by this id, not by the last item of the turn.
  */
 export function turnReplies(items: readonly Item[], running: boolean): Map<string, ReplyFields> {
   const out = new Map<string, ReplyFields>();
@@ -150,8 +154,13 @@ export function turnReplies(items: readonly Item[], running: boolean): Map<strin
     const next = items[i + 1];
     const end = next ? next.kind === "part" && (next.part?.type === "user_text" || next.part?.type === "bash") : !running;
     if (!end) return;
-    const f = markFields(items, i);
-    if (f) out.set(f.partId, f);
+    for (let j = i, n = 0; j >= 0 && n < DISCUSSABLE_PER_TURN; j--) {
+      const p = items[j]!.kind === "part" ? items[j]!.part : undefined;
+      if (p?.type === "user_text" || p?.type === "bash") break;
+      if (p?.type !== "assistant_text" || !p.text.trim()) continue;
+      out.set(p.id, markFields(items, j)!);
+      n++;
+    }
   });
   return out;
 }

@@ -386,7 +386,7 @@
   // GH-622: a brief turn (tagged prompt) shows as one collapsed row; its own text and tools are folded into it.
   const folded = $derived(foldBriefTurns(baseItems));
   const shownItems = $derived(folded.items);
-  // Turn-end replies (Discussion mode): the reply row is wrapped for highlights and the selection button, whatever follows it (the turn's result footer).
+  // Discussable replies (Discussion mode): each reply row is wrapped for highlights and the selection button, whatever follows it (the turn's result footer).
   const replies = $derived(turnReplies(shownItems, view.state === "running" || view.state === "needs_input" || !!view.externalTurn));
   const discussion = $derived(onDiscussion && onDiscussStart && onOpenPoint ? { request: onDiscussion, onStart: onDiscussStart, onOpenPoint } : undefined);
   // A mark whose reply is gone (rewind, /clear) shows at the end of the timeline once every page is loaded.
